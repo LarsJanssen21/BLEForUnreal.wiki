@@ -25,3 +25,15 @@ Exposed to the engine user are:
   - OnDeviceDiscovered
 - Variables
   - IsMarkedStale (read-only)
+
+## UBLEDevice
+This object is spawned by the UBLEScannerSubsystem. It is the representation of a single bluetooth devices. Subscribing and Unsubscribing from notifications (Metrics) happens through here.
+
+Exposed to the engine user are:
+- Methods
+  - Disconnect
+  - GetDeviceId
+  - GetAvailableMetrics
+  - SubscribeToMetric
+- Delegates
+  - OnMetricUpdated
