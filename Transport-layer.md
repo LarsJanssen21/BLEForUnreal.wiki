@@ -8,6 +8,7 @@ To enforce clear distinction there are some guiding principles when designing th
 As it is very likely that the platform API uses some sort of concurrency to communicate the state of devices we adhere to some basic principles:
 
 **The transport layer is responsible for marshalling any data from OS threads over to the Unreal game thread**
+
 Before any delegates are called or the data from a OS thread is used by the system it should be correctly marshalled over to the game thread, an example is below, pay specific attention to the AsyncTask (an Unreal native function)
 ```c++
 SomeOSScanObject.Finished([]() {
