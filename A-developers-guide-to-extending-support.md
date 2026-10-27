@@ -7,9 +7,21 @@ It all starts with implementing the [IBLECharacteristicParser](Source/BLEForUnre
 - FString GetServiceUuid()
 - Fstring GetCharacteristicUuid()
 - TArray<FName> GetSupportedMetrics()
-- TArray<FBLEMetric> Parse(const TArray<uint8>& Data)
+- TArray<FBLEMetric> ParseNotify(const TArray<uint8>& Data)
+- TArray<FBLERead> ParseReadRequest(const TArray<uint8>& Data)
+- TArray<FBLEWrite> ParseWriteRequest(const TArray<uint8>& Data)
+- TArray<uint8> PrepareWriteRequestBuffer(FName WriteName, uint32 Value)
+- bool SupportsIndicate() const
 
-Alongside this you need to add the Service and Characteristic UUIDs as well as the metrics you are going to output
+To help with implementation there are a couple of macros in the [IBLECharacteristicParser.h](Source/BLEForUnreal/Public/Parser/IBLECharacteristicParser.h) file. These can be used for concise class implementations. The following are available
+- READ_ONLY_CHARACTERISTIC_IMPLEMENTATION
+- METRIC_ONLY_CHARACTERISTIC_IMPLEMENTATION
+- WRITE_ONLY_CHARACTERISTIC_IMPLEMENTATION
+
+They follow the same parameter format
+- The Service UUID
+- The Characteristic UUID
+- The Read, Metric or Write names that are supported by the Parser
 
 ## Adding Service and Characteristic UUID + supported metrics
 
@@ -34,22 +46,41 @@ namespace BLEGattUuids {
 }
 ```
 
-## Adding the characteristic to resource creation
-
-Once the IBLECharacteristicParser is implemented we need to add it to the [ParserFactory](Source/BLEForUnreal/Private/Parser/BLEParserFactory.cpp) so that the resource creation can consume it
+To add the supported Read, Metric or Write names you need to to the [BLENameDefinitions.h](Source/BLEForUnreal/Public/BLENameDefinitions.h) file. In here you can add your new name definitions to the corresponding name space: BLEReadNames, BLEMetricNames or BLEWriteNames. Important is that all names should be unique. Although not strictly necessary it's wise to follow a pattern, the one I've defined is as follows. Take the Fitness Machine Service for example.
 
 ```C++
-TArray<TUniquePtr<IBLECharacteristicParser>> CreateParsersForServices(
-	const TArray<FString>& DiscoveredServiceUuids)
-{
-	TArray<TUniquePtr<IBLECharacteristicParser>> Result;
+namespace FBLEMetricNames {
+    const FName FMSIndoorBikeInstantaneousSpeed = FName("fms.indoorbikedata.instantaneousspeed");
+}
 
-	if (DiscoveredServiceUuids.Contains(BLEGattUuids::HeartRateService))
-	{
-		Result.Add(MakeUnique<FHeartRateParser>());
-	}
-
-	return Result;
+namespace FBLEWriteNames {
+    const FName FMSCP_TargetPower = FName("fms.cp.targetpower");
 }
 ```
+
+As you can see the names are structured as "{service}.{characteristic}.{metricname}" by keeping this pattern developers can avoid erroneous behavior down the line
+
+## Adding the characteristic to resource creation
+
+Now that we've got the the Service- and Characteristic UUIDs defined as well as the supported names we need to add it to the [ParserFactory](Source/BLEForUnreal/Private/Parser/BLEParserFactory.cpp) so that a created device can instantiate the parser.
+
+This is easily done. Go to the [file](Source/BLEForUnreal/Private/Parser/BLEParserFactory.cpp) and follow the same structure as below.
+
+```C++
+// ...
+
+if(DiscoveredServiceUuids.Contains({BLEGattUuids::YourServiceUuid})
+{
+    ADD_PARSER_IF_SUPPORTED(BLEGattUuids::YourCharacteristicUuid, FYourParserName)
+}
+
+// ...
+```
+
+After this the parser will be instantiated on a UBLEDevice instance if said device instance implements the specific characteristic.
+
+## My characteristic isn't working?
+
+There's a couple of common user errors that can be made. To trace back what's happening it's always best to start in the parser factory. if you place a breakpoint anywhere in that code you can see whether a characteristic is supported by a device.
+
 
