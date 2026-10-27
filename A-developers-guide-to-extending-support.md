@@ -81,6 +81,20 @@ After this the parser will be instantiated on a UBLEDevice instance if said devi
 
 ## My characteristic isn't working?
 
-There's a couple of common user errors that can be made. To trace back what's happening it's always best to start in the parser factory. if you place a breakpoint anywhere in that code you can see whether a characteristic is supported by a device.
+There's a couple of common user errors that can be made. To trace back what's happening it's always best to start in the parser factory. if you place a breakpoint anywhere in that code you can see whether a characteristic is supported by a device. If you look at the DiscoveredCharacteristicUuids parameter you can find a list of all supported Characteristics by the device you're connecting to
 
+<img width="1453" height="770" alt="ParserFactoryBreakpoint" src="https://github.com/user-attachments/assets/2ff0d0df-97c5-4b3e-81ca-490795d308a4" />
 
+If it's not there the problem is easily solved: The device simply doesn't support that specific characteristic.
+
+If it is there consider looking at the following:
+- Do my UUIDs match the format defined in the [BLEGattUuids.h](Source/BLEForUnreal/Public/BLEGattUuids.h) file header exactly
+- Am I using the correct UUIDs for the services and characteristics
+  - Check the [Assigned Numbers](https://www.bluetooth.com/specifications/assigned-numbers/) document for SIG approved characteristics UUIDs
+  - Check proprietary UUIDs
+
+Is the blueprint throwing errors? Invalid objects?
+- Are my names matching exactly?
+- Am I returning all Write, Metric or Read names I'm supporting in my IBLECharacteristicParser implementation?
+
+Most of the time it is a missed typo or wrong UUID that is causing all these behaviors, so start by looking at any of those
