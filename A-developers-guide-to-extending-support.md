@@ -83,7 +83,7 @@ After this the parser will be instantiated on a UBLEDevice instance if said devi
 
 There's a couple of common user errors that can be made. To trace back what's happening it's always best to start in the parser factory. if you place a breakpoint anywhere in that code you can see whether a characteristic is supported by a device. If you look at the DiscoveredCharacteristicUuids parameter you can find a list of all supported Characteristics by the device you're connecting to
 
-<img width="1453" height="770" alt="ParserFactoryBreakpoint" src="https://github.com/user-attachments/assets/2ff0d0df-97c5-4b3e-81ca-490795d308a4" />
+<img alt="ParserFactoryBreakpoint" src="https://github.com/user-attachments/assets/2ff0d0df-97c5-4b3e-81ca-490795d308a4" />
 
 If it's not there the problem is easily solved: The device simply doesn't support that specific characteristic.
 
